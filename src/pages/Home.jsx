@@ -112,7 +112,7 @@ function Home() {
         <CommentForm
           onSuccess={() => {
             fetchComments()
-            setToast({ message: 'Yorumun eklendi, teşekkürler!', type: 'success' })
+            setToast({ message: 'Yorumun alındı, onaylandıktan sonra görünecek. Teşekkürler!', type: 'success' })
           }}
           onError={(msg) => setToast({ message: msg, type: 'error' })}
         />

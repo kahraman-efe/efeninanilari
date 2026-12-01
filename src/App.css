@@ -335,6 +335,15 @@ header h1 {
 }
 
 /* Yorum Formu */
+/* Bot tuzağı alanı: ekranda ve ekran okuyucularda görünmez */
+.comment-hp {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
 .comment-form {
   display: flex;
   flex-direction: column;
