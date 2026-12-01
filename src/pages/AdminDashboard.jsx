@@ -26,8 +26,10 @@ function AdminDashboard() {
 
       setSession(session)
 
-      // user_metadata üzerinden admin kontrolü
-      const adminFlag = session.user.user_metadata?.is_admin === true
+      // Admin yetkisi app_metadata'dan okunur. user_metadata'yı kullanıcı
+      // kendisi değiştirebildiği için yetki kontrolünde kullanılmamalı.
+      // Asıl koruma veritabanındaki RLS politikalarında (supabase/guvenlik.sql).
+      const adminFlag = session.user.app_metadata?.is_admin === true
       setIsAdmin(adminFlag)
       setChecking(false)
 
@@ -45,10 +47,12 @@ function AdminDashboard() {
     .select('*')
     .order('created_at', { ascending: false })
 
-  console.log('DATA:', data)
-  console.log('ERROR:', error)
+  if (error) {
+    console.error('Yorumlar alınamadı:', error)
+    return
+  }
 
-  if (!error) setComments(data)
+  setComments(data)
 }
 
   const handleDelete = async () => {
