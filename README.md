@@ -1,16 +1,50 @@
-# React + Vite
+# Efe'nin Anıları
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Fotoğraf ve video anılarımı paylaştığım, ziyaretçilerin yorum bırakabildiği kişisel site.
 
-Currently, two official plugins are available:
+**Teknolojiler:** React 19, Vite, React Router, Supabase (veritabanı, dosya depolama, kimlik doğrulama), Vercel
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Sayfalar
 
-## React Compiler
+| Adres | Açıklama |
+|:--|:--|
+| `/` | Fotoğraf galerisi ve yorumlar |
+| `/videolar` | Video galerisi |
+| `/admin/login` | Yönetici girişi |
+| `/admin` | Yorum onaylama/silme, fotoğraf ve video yönetimi |
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Kurulum
 
-## Expanding the ESLint configuration
+```bash
+git clone https://github.com/kahraman-efe/efeninanilari
+cd efeninanilari
+npm install
+cp .env.example .env   # Supabase bilgilerini doldur
+npm run dev
+```
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+## Supabase güvenlik ayarları
+
+Sitedeki Supabase anahtarı herkese açıktır (tarayıcıda görünür). Bu normaldir; verileri
+koruyan şey veritabanındaki **RLS (Row Level Security) politikalarıdır**. Bu yüzden aşağıdaki
+adımlar zorunludur:
+
+1. **Politikaları kur:** Supabase panelinde *SQL Editor* → [`supabase/guvenlik.sql`](supabase/guvenlik.sql)
+   dosyasının içeriğini yapıştır → *Run*. Betik tekrar çalıştırılabilir.
+2. **Kendini admin yap:** Aynı dosyanın en altındaki 7. bölümde e-postanı yazıp sadece o
+   satırları çalıştır. Ardından sitede çıkış yapıp tekrar giriş yap.
+3. **Yeni kayıtları kapat:** *Authentication → Sign In / Providers* → **Allow new users to sign up**
+   seçeneğini kapat. Sitede kayıt formu yok; açık kalırsa herkes API üzerinden hesap açabilir.
+
+Bu ayarlarla:
+
+- Admin yetkisi kullanıcının değiştiremediği `app_metadata.is_admin` alanından okunur.
+- Yorum, fotoğraf ve videoları sadece admin ekleyip silebilir; storage'a sadece admin yükleyebilir.
+- Ziyaretçiler sadece onaylanmış yorumları görür; gönderilen yorumlar onay bekler.
+- Yorumlarda uzunluk sınırı ve aynı IP'den 10 dakikada en fazla 3 yorum sınırı vardır
+  (IP adresi açık olarak saklanmaz). Formda ayrıca bot tuzağı ve 30 saniyelik bekleme vardır.
+
+## Yayınlama
+
+Vercel'e bağlıdır; `main` dalına her push'ta otomatik yayınlanır. Ortam değişkenleri
+(`VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`) Vercel proje ayarlarında tanımlanır.
